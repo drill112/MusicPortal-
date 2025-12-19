@@ -1,0 +1,32 @@
+﻿@using MusicPortal.DAL.Entities
+@model IEnumerable<Genre>
+@{
+    ViewData["Title"] = "Жанры";
+}
+<h2>@ViewData["Title"]</h2>
+
+<p><a class="btn btn-success" asp-action="CreateGenre">Создать жанр</a></p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th style="width:200px;"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var g in Model)
+        {
+            <tr>
+                <td>@g.Name</td>
+                <td class="text-end">
+                    <a class="btn btn-outline-primary btn-sm" asp-action="EditGenre" asp-route-id="@g.Id">Изменить</a>
+                    <form asp-action="DeleteGenre" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@g.Id" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

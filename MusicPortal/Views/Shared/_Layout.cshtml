@@ -1,0 +1,98 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using MusicPortal.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject Microsoft.Extensions.Localization.IStringLocalizer<MusicPortal.SharedResource> L
+
+<!DOCTYPE html>
+<html lang="@(System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName)">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MusicPortal</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/MusicPortal.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">MusicPortal</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Index">@L["Home"]</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Songs" asp-action="Index">@L["Songs"]</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Privacy">@L["Privacy"]</a></li>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Admin" asp-action="Users">@L["Users"]</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Admin" asp-action="Genres">@L["Genres"]</a></li>
+                        }
+                    </ul>
+
+                    <form class="d-flex me-2" asp-controller="Culture" asp-action="SetLanguage" method="post">
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                        @{
+                            var ui = System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+                        }
+                        <select class="form-select form-select-sm" name="culture" onchange="this.form.submit()" style="width: 90px;">
+                            @if (ui == "ru")
+                            {
+                                <option value="ru" selected>RU</option>
+                                <option value="en">EN</option>
+                            }
+                            else
+                            {
+                                <option value="ru">RU</option>
+                                <option value="en" selected>EN</option>
+                            }
+                        </select>
+                    </form>
+
+                    <ul class="navbar-nav">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item"><span class="nav-link text-dark">@User.Identity?.Name</span></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Account" asp-action="Logout">@L["Logout"]</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Account" asp-action="Login">@L["Login"]</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Account" asp-action="Register">@L["Register"]</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success my-2">@TempData["Message"]</div>
+        }
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2025 - MusicPortal - <a asp-controller="Home" asp-action="Privacy">@L["Privacy"]</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

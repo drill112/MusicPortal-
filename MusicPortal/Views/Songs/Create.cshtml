@@ -1,0 +1,36 @@
+﻿@using MusicPortal.DAL.Entities
+@model MusicPortal.ViewModels.SongUploadViewModel
+@{
+    ViewData["Title"] = "Загрузка песни";
+}
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="GenreId" class="form-label"></label>
+        <select asp-for="GenreId" class="form-select"
+                asp-items="@(new SelectList((IEnumerable<Genre>)ViewBag.Genres, "Id", "Name"))">
+        </select>
+        <span asp-validation-for="GenreId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="File" class="form-label"></label>
+        <input asp-for="File" class="form-control" type="file" />
+        <div class="form-text">Допустимые форматы: mp3, wav, flac, m4a (до 100 МБ).</div>
+        <span asp-validation-for="File" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">Загрузить</button>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,12 @@
+﻿@inject Microsoft.Extensions.Localization.IStringLocalizer<MusicPortal.SharedResource> L
+@{
+    ViewData["Title"] = L["Home"];
+}
+<div class="text-center">
+    <h1 class="display-5">@L["MusicPortal"]</h1>
+    <p class="lead">@L["PortalLead"]</p>
+    <p>
+        <a class="btn btn-primary" asp-controller="Account" asp-action="Register">@L["Register"]</a>
+        <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Login">@L["Login"]</a>
+    </p>
+</div>

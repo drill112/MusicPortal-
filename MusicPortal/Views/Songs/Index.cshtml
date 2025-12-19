@@ -1,0 +1,113 @@
+﻿@using MusicPortal.DAL.Entities
+@using MusicPortal.ViewModels
+@model PagedResult<Song>
+
+@{
+    ViewData["Title"] = "Песни";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<div class="row mb-4 align-items-end">
+    <div class="col-md-3">
+        <form method="get">
+            <label class="form-label">Жанр</label>
+            <select name="genreId" class="form-select" onchange="this.form.submit()">
+                <option value="">Все жанры</option>
+                @foreach (var g in (IEnumerable<Genre>)ViewBag.Genres)
+                {
+                    <option value="@g.Id" selected="@(ViewBag.GenreId == g.Id)">
+                        @g.Name
+                    </option>
+                }
+            </select>
+            <input type="hidden" name="sort" value="@ViewBag.Sort" />
+        </form>
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label">Сортировка</label>
+        <div class="d-flex flex-wrap gap-2">
+            <sort-link action="Index" sort="date_desc" genre-id="@ViewBag.GenreId">
+                По дате ↓
+            </sort-link>
+
+            <sort-link action="Index" sort="date_asc" genre-id="@ViewBag.GenreId">
+                По дате ↑
+            </sort-link>
+
+            <sort-link action="Index" sort="title_asc" genre-id="@ViewBag.GenreId">
+                Название A–Z
+            </sort-link>
+
+            <sort-link action="Index" sort="title_desc" genre-id="@ViewBag.GenreId">
+                Название Z–A
+            </sort-link>
+        </div>
+    </div>
+
+    <div class="col-md-3 text-end">
+        @if (User.Identity?.IsAuthenticated ?? false)
+        {
+            <a class="btn btn-success mt-4" asp-action="Create">
+                Добавить песню
+            </a>
+        }
+    </div>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Жанр</th>
+            <th>Дата загрузки</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td>@item.Title</td>
+                <td>@item.Genre?.Name</td>
+                <td>@item.UploadDate.ToLocalTime().ToString("g")</td>
+                <td class="text-end">
+                    <a class="btn btn-outline-primary btn-sm"
+                       asp-action="Download"
+                       asp-route-id="@item.Id">
+                        Скачать
+                    </a>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a class="btn btn-outline-danger btn-sm"
+                           asp-action="Delete"
+                           asp-route-id="@item.Id">
+                            Удалить
+                        </a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<pagination model="@(new PagedResult<object>
+            {
+                PageNumber = Model.PageNumber,
+                PageSize = Model.PageSize,
+                TotalItems = Model.TotalItems
+            })"
+            action="Index"
+            sort="@ViewBag.Sort"
+            genre-id="@ViewBag.GenreId">
+</pagination>
+
+
+
