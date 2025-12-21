@@ -1,0 +1,65 @@
+﻿@{
+    ViewData["Title"] = "Admin SPA";
+}
+
+<h2>Администрирование пользователей (SPA)</h2>
+
+<table class="table table-bordered" id="usersTable">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Подтверждён</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+    async function loadUsers() {
+        const response = await fetch('/api/users');
+        const users = await response.json();
+
+        const tbody = document.querySelector('#usersTable tbody');
+        tbody.innerHTML = '';
+
+        users.forEach(u => {
+            const tr = document.createElement('tr');
+
+            tr.innerHTML = `
+                <td>${u.email}</td>
+                <td>${u.isApproved ? 'Да' : 'Нет'}</td>
+                <td>
+                    ${!u.isApproved
+                        ? `<button class="btn btn-success btn-sm" onclick="approveUser('${u.id}')">Подтвердить</button>`
+                        : ''
+                    }
+                    <button class="btn btn-danger btn-sm ms-1" onclick="deleteUser('${u.id}')">Удалить</button>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function approveUser(id) {
+        await fetch('/api/users/' + id, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ isApproved: true })
+        });
+
+        loadUsers();
+    }
+
+    async function deleteUser(id) {
+        await fetch('/api/users/' + id, {
+            method: 'DELETE'
+        });
+
+        loadUsers();
+    }
+
+    loadUsers();
+</script>
+

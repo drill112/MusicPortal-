@@ -103,5 +103,9 @@ namespace MusicPortal.Controllers
 
             return RedirectToAction(nameof(Genres));
         }
+        public IActionResult Spa()
+        {
+            return View();
+        }
     }
 }
