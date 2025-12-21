@@ -1,7 +1,10 @@
-﻿@model IEnumerable<MusicPortal.Models.ApplicationUser>
+﻿@using MusicPortal.Models
+@model IEnumerable<ApplicationUser>
+
 @{
     ViewData["Title"] = "Пользователи";
 }
+
 <h2>@ViewData["Title"]</h2>
 
 @if (TempData["Message"] != null)
@@ -22,13 +25,24 @@
         {
             <tr>
                 <td>@u.Email</td>
-                <td>@(u.IsApproved ? "Да" : "Нет")</td>
+                <td>
+                    @if (u.IsApproved)
+                    {
+                        <span class="badge bg-success">Да</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Нет</span>
+                    }
+                </td>
                 <td class="text-end">
                     @if (!u.IsApproved)
                     {
                         <form asp-action="Approve" method="post" class="d-inline">
                             <input type="hidden" name="id" value="@u.Id" />
-                            <button type="submit" class="btn btn-success btn-sm">Подтвердить</button>
+                            <button type="submit" class="btn btn-success btn-sm">
+                                Подтвердить
+                            </button>
                         </form>
                     }
                 </td>
@@ -36,4 +50,3 @@
         }
     </tbody>
 </table>
-

@@ -33,6 +33,7 @@ builder.Services.ConfigureApplicationCookie(o =>
 
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<ISongService, SongService>();
 builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
 
 var app = builder.Build();

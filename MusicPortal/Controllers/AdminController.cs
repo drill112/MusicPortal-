@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using MusicPortal.DAL.Entities;
+using MusicPortal.Models;
 using MusicPortal.Repositories;
 
 namespace MusicPortal.Controllers
@@ -9,10 +11,35 @@ namespace MusicPortal.Controllers
     public class AdminController : Controller
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public AdminController(IUnitOfWork unitOfWork)
+        public AdminController(
+            IUnitOfWork unitOfWork,
+            UserManager<ApplicationUser> userManager)
         {
             _unitOfWork = unitOfWork;
+            _userManager = userManager;
+        }
+
+        public IActionResult Users()
+        {
+            var users = _userManager.Users.ToList();
+            return View(users);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Approve(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+                return NotFound();
+
+            user.IsApproved = true;
+            await _userManager.UpdateAsync(user);
+
+            TempData["Message"] = "Пользователь подтверждён";
+            return RedirectToAction(nameof(Users));
         }
 
         public async Task<IActionResult> Genres()
