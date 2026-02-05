@@ -1,6 +1,8 @@
 ﻿namespace MusicPortal
 {
-    public class SharedResource { }
+    public class SharedResource
+    { 
+    }
 }
 
 

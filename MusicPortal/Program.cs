@@ -9,10 +9,21 @@ using MusicPortal.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
+
 builder.Services
     .AddControllersWithViews()
-    .AddViewLocalization()
+    .AddViewLocalization(Microsoft.AspNetCore.Mvc.Razor.LanguageViewLocationExpanderFormat.Suffix)
     .AddDataAnnotationsLocalization();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("React",
+        p => p
+            .WithOrigins("http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials());
+});
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -29,6 +40,8 @@ builder.Services.ConfigureApplicationCookie(o =>
 {
     o.LoginPath = "/Account/Login";
     o.AccessDeniedPath = "/Account/AccessDenied";
+    o.Cookie.SameSite = SameSiteMode.None;
+    o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
@@ -61,12 +74,15 @@ locOptions.RequestCultureProviders = new List<IRequestCultureProvider>
     new AcceptLanguageHeaderRequestCultureProvider()
 };
 
-app.UseRequestLocalization(locOptions);  
+app.UseRequestLocalization(locOptions);
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+
+app.UseCors("React");
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -82,5 +98,5 @@ using (var scope = app.Services.CreateScope())
     await Seed.RunAsync(sp);
 }
 
-
 app.Run();
+

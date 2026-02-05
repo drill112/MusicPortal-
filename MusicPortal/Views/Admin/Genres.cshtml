@@ -21,12 +21,30 @@
                 <td>@g.Name</td>
                 <td class="text-end">
                     <a class="btn btn-outline-primary btn-sm" asp-action="EditGenre" asp-route-id="@g.Id">Изменить</a>
-                    <form asp-action="DeleteGenre" method="post" class="d-inline">
-                        <input type="hidden" name="id" value="@g.Id" />
-                        <button type="submit" class="btn btn-outline-danger btn-sm">Удалить</button>
-                    </form>
+                    <button class="btn btn-outline-danger btn-sm"
+                            onclick="deleteGenre(@g.Id)">
+                        Удалить
+                    </button>
+
                 </td>
             </tr>
         }
     </tbody>
 </table>
+
+<script>
+    async function deleteGenre(id) {
+        if (!confirm('Удалить жанр?')) return;
+
+        const response = await fetch('/api/genres/' + id, {
+            method: 'DELETE'
+        });
+
+        if (response.ok) {
+            location.reload();
+        } else {
+            alert('Ошибка удаления');
+        }
+    }
+</script>
+

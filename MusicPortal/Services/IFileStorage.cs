@@ -1,4 +1,6 @@
-﻿namespace MusicPortal.Services
+﻿using Microsoft.AspNetCore.Http;
+
+namespace MusicPortal.Services
 {
     public interface IFileStorage
     {
@@ -8,4 +10,6 @@
         Task DeleteAsync(string path);
     }
 }
+
+
 
